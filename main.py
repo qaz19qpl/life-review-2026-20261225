@@ -9,17 +9,31 @@ LINE = (
     "then used it only to write down passwords I immediately forgot."
 )
 
+# The entry must stay a single line of exactly 118 characters.
+assert len(LINE) == 118, f"expected 118 chars, got {len(LINE)}"
+assert "\n" not in LINE and "\r" not in LINE, "LINE must be one line"
 
-def main() -> int:
-    output_dir = "/output"
-    output_path = os.path.join(output_dir, "entry.txt")
-    os.makedirs(output_dir, exist_ok=True)
-    with open(output_path, "w", encoding="utf-8") as handle:
+
+OUTPUT_PATH = "/output/entry.txt"
+
+
+def write_entry(path: str = OUTPUT_PATH) -> None:
+    """Write LINE plus a trailing newline to ``path``, creating its directory."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
         handle.write(LINE + "\n")
     try:
-        os.chmod(output_path, 0o644)
+        os.chmod(path, 0o644)
     except OSError:
         pass
+
+
+def main() -> int:
+    try:
+        write_entry()
+    except OSError as exc:
+        print(f"failed to write {OUTPUT_PATH}: {exc}", file=sys.stderr)
+        return 1
     return 0
 
 
